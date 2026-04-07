@@ -1,0 +1,73 @@
+<%- include('partials/header') %>
+
+<div class="row">
+  <div class="col-md-8 offset-md-2">
+    <div class="card">
+      <div class="card-header">
+        <h2>Edit Period</h2>
+      </div>
+      <div class="card-body">
+        <form action="/periods/<%= period._id %>?_method=PUT" method="POST">
+          <div class="mb-3">
+            <label for="startDate" class="form-label">Start Date</label>
+            <input type="date" class="form-control" id="startDate" name="startDate" 
+              value="<%= period.startDate.toISOString().split('T')[0] %>" required>
+          </div>
+          
+          <div class="mb-3">
+            <label for="endDate" class="form-label">End Date (Optional)</label>
+            <input type="date" class="form-control" id="endDate" name="endDate" 
+              value="<%= period.endDate ? period.endDate.toISOString().split('T')[0] : '' %>">
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label">Flow Intensity</label>
+            <div class="d-flex">
+              <div class="form-check me-4">
+                <input class="form-check-input" type="radio" name="flow" id="flowLight" value="light"
+                  <%= period.flow === 'light' ? 'checked' : '' %>>
+                <label class="form-check-label" for="flowLight">Light</label>
+              </div>
+              <div class="form-check me-4">
+                <input class="form-check-input" type="radio" name="flow" id="flowMedium" value="medium"
+                  <%= period.flow === 'medium' ? 'checked' : '' %>>
+                <label class="form-check-label" for="flowMedium">Medium</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="flow" id="flowHeavy" value="heavy"
+                  <%= period.flow === 'heavy' ? 'checked' : '' %>>
+                <label class="form-check-label" for="flowHeavy">Heavy</label>
+              </div>
+            </div>
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label">Symptoms (Select all that apply)</label>
+            <div class="row">
+              <div class="col-md-4">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="symptoms" id="symptomCramps" value="cramps"
+                    <%= period.symptoms && period.symptoms.includes('cramps') ? 'checked' : '' %>>
+                  <label class="form-check-label" for="symptomCramps">Cramps</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="symptoms" id="symptomHeadache" value="headache"
+                    <%= period.symptoms && period.symptoms.includes('headache') ? 'checked' : '' %>>
+                  <label class="form-check-label" for="symptomHeadache">Headache</label>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="symptoms" id="symptomBloating" value="bloating"
+                    <%= period.symptoms && period.symptoms.includes('bloating') ? 'checked' : '' %>>
+                  <label class="form-check-label" for="symptomBloating">Bloating</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="symptoms" id="symptomFatigue" value="fatigue"
+                    <%= period.symptoms && period.symptoms.includes('fatigue') ? 'checked' : '' %>>
+                  <label class="form-check-label" for="symptomFatigue">Fatigue</label>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="symptoms" id="symptomMoodSwings" value="mood swings"

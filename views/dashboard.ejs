@@ -1,0 +1,112 @@
+<%- include('partials/header') %>
+
+<h1 class="mb-4">Period Dashboard</h1>
+
+<div class="row mb-5">
+  <div class="col-md-4">
+    <div class="card text-center bg-light">
+      <div class="card-body">
+        <h5 class="card-title">Average Cycle</h5>
+        <p class="display-4"><%= avgCycle %> days</p>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-4">
+    <div class="card text-center bg-light">
+      <div class="card-body">
+        <h5 class="card-title">Last Period</h5>
+        <% if (lastPeriod) { %>
+          <p class="lead">
+            <%= new Date(lastPeriod.startDate).toLocaleDateString() %>
+            <% if (lastPeriod.endDate) { %>
+              to <%= new Date(lastPeriod.endDate).toLocaleDateString() %>
+            <% } %>
+          </p>
+        <% } else { %>
+          <p class="lead">No data yet</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-4">
+    <div class="card text-center bg-light">
+      <div class="card-body">
+        <h5 class="card-title">Next Period (Estimate)</h5>
+        <% if (lastPeriod && avgCycle > 0) { 
+          const nextDate = new Date(lastPeriod.startDate);
+          nextDate.setDate(nextDate.getDate() + avgCycle);
+        %>
+          <p class="lead"><%= nextDate.toLocaleDateString() %></p>
+        <% } else { %>
+          <p class="lead">Not enough data</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Period History</h2>
+  <a href="/add" class="btn btn-primary">Add New Period</a>
+</div>
+
+<% if (periods.length > 0) { %>
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Duration</th>
+          <th>Flow</th>
+          <th>Symptoms</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% periods.forEach(period => { 
+          const startDate = new Date(period.startDate);
+          let endDate = period.endDate ? new Date(period.endDate) : null;
+          let duration = endDate ? Math.floor((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1 : 'Ongoing';
+        %>
+          <tr>
+            <td><%= startDate.toLocaleDateString() %></td>
+            <td><%= endDate ? endDate.toLocaleDateString() : 'Not set' %></td>
+            <td><%= duration %> days</td>
+            <td>
+              <span class="badge rounded-pill 
+                <%= period.flow === 'light' ? 'bg-info' : 
+                   period.flow === 'medium' ? 'bg-warning' : 
+                   'bg-danger' %>">
+                <%= period.flow %>
+              </span>
+            </td>
+            <td>
+              <% if (period.symptoms && period.symptoms.length > 0) { %>
+                <%= period.symptoms.join(', ') %>
+              <% } else { %>
+                None
+              <% } %>
+            </td>
+            <td>
+              <div class="btn-group btn-group-sm">
+                <a href="/edit/<%= period._id %>" class="btn btn-outline-secondary">Edit</a>
+                <form action="/periods/<%= period._id %>?_method=DELETE" method="POST" style="display: inline;">
+                  <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } else { %>
+  <div class="alert alert-info">
+    No period data found. <a href="/add">Add your first period</a>.
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>
